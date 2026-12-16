@@ -1,20 +1,432 @@
 <!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Team Roulette</title>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1320">
+<title>Team Roulette · 32-Team Group Stage</title>
 <style>
-*{box-sizing:border-box}body{margin:0;padding:22px;background:radial-gradient(ellipse at top,#263951,#0a101b 70%);color:#f5f0e5;font:16px system-ui;min-height:100vh}main{max-width:960px;margin:auto}h1{text-align:center;letter-spacing:.1em}.sub{text-align:center;color:#b7c3d2}.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.panel{background:#121e2e;border:1px solid #53647b;border-radius:16px;padding:18px;box-shadow:0 14px 40px #0007}.wheelbox{display:grid;place-items:center;padding:20px}.wheel{width:min(72vw,370px);aspect-ratio:1;border-radius:50%;border:9px solid #d2a653;box-shadow:0 0 0 5px #55401f,0 18px 35px #000;position:relative;background:repeating-conic-gradient(#263e5b 0 22.5deg,#17283e 22.5deg 45deg);transition:transform 4s cubic-bezier(.12,.78,.12,1)}.wheel:after{content:"";position:absolute;inset:0;border-radius:50%;background:repeating-conic-gradient(transparent 0deg 21.8deg,#e5c278 21.8deg 22.5deg)}.label{position:absolute;left:50%;top:50%;height:45%;width:45%;transform-origin:0 0;display:flex;justify-content:center;padding-top:8px;font-size:11px;font-weight:800;text-shadow:0 2px 3px #000;z-index:1}.hub{position:absolute;z-index:2;left:50%;top:50%;transform:translate(-50%,-50%);width:23%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 30% 25%,#fff0bd,#bd8d3c 55%,#503716);border:5px solid #f5d995;display:grid;place-items:center;color:#201606;font-weight:1000;font-size:11px}.pointer{margin:auto;width:0;border-left:14px solid transparent;border-right:14px solid transparent;border-top:30px solid #ffe6a1;filter:drop-shadow(0 2px 3px #000);position:relative;z-index:4;margin-bottom:-5px}button{border:0;border-radius:10px;padding:13px 18px;font-weight:900;cursor:pointer}.spin{width:100%;background:linear-gradient(110deg,#f4d894,#c18a35);color:#241907;font-size:16px}.spin:disabled{opacity:.5}.turn,.result,.score>div{padding:12px;border-radius:10px;text-align:center;margin:12px 0;background:#0a1422;border:1px solid #53647b}.turn small,.muted{color:#b5c3d5}.turn strong{display:block;color:#f1cf85;font-size:22px}.result strong{display:block;font-size:25px;color:#f1cf85}.score{display:grid;grid-template-columns:1fr 1fr;gap:8px}.score b{display:block;color:#f1cf85;font-size:19px}.fields{display:grid;grid-template-columns:1fr 1fr;gap:8px}.teams{display:grid;grid-template-columns:1fr 1fr;gap:8px}label{display:block;font-size:11px;color:#b5c3d5;letter-spacing:.08em;margin-bottom:4px}input{width:100%;padding:9px;border-radius:8px;border:1px solid #465a75;background:#091321;color:white;font:inherit}.teams input{font-size:13px}.reset{background:#293a50;color:white;border:1px solid #60718a;margin-top:12px}.history li{padding:4px;color:#d9e2ec;font-size:13px}.foot{text-align:center;color:#8494a9;font-size:12px;margin-top:20px}@media(max-width:700px){.grid{grid-template-columns:1fr}body{padding:14px}}
+:root{color-scheme:dark;--bg:#0b1320;--panel:#121f30;--panel2:#0d1827;--line:#344960;--gold:#e7bd6b;--muted:#aab9ca;--text:#f5f2e9;--green:#8bd2a4}
+*{box-sizing:border-box}
+body{margin:0;padding:24px;background:radial-gradient(ellipse at 50% -15%,#2a4059 0,#111d2d 43%,#080f19 100%);color:var(--text);font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+main{max-width:1250px;margin:auto}
+header{text-align:center;margin:5px 0 24px}
+.kicker{color:var(--gold);font-size:11px;font-weight:900;letter-spacing:.22em;text-transform:uppercase}
+h1{font-size:clamp(27px,5vw,43px);letter-spacing:.09em;margin:7px 0 5px}
+.subtitle{color:var(--muted);margin:0}
+.summary{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:18px 0}
+.pill{background:#111e2d;border:1px solid var(--line);border-radius:999px;padding:7px 13px;color:#dce5ef;font-size:12px}
+.pill b{color:var(--gold);margin-right:4px}
+.panel{background:linear-gradient(145deg,#172639,#101b2a);border:1px solid #3a5068;border-radius:17px;padding:19px;box-shadow:0 14px 38px #0005}
+.panel h2,.panel h3{margin:0 0 12px}
+.panel h2{font-size:19px}
+.panel h3{font-size:15px}
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:28px 0 13px}
+.section-head h2{font-size:21px;margin:0}
+.section-head p{font-size:12px;color:var(--muted);margin:3px 0 0}
+.top-grid{display:grid;grid-template-columns:minmax(320px,1fr) minmax(300px,.85fr);gap:18px}
+.wheel-panel{text-align:center}
+.pointer{margin:0 auto -2px;width:0;height:0;border-left:13px solid transparent;border-right:13px solid transparent;border-top:27px solid #ffe6a5;filter:drop-shadow(0 3px 3px #000);position:relative;z-index:5}
+.wheel-wrap{display:grid;place-items:center;padding:13px 0 17px}
+.wheel{width:min(65vw,345px);aspect-ratio:1;border:9px solid #d5ad5d;border-radius:50%;position:relative;overflow:hidden;box-shadow:0 0 0 5px #55401f,0 18px 36px #0009;transition:transform 4.2s cubic-bezier(.12,.78,.12,1);background:conic-gradient(#29435f 0deg 90deg,#172b43 90deg 180deg,#344f6e 180deg 270deg,#203750 270deg 360deg)}
+.wheel:after{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;background:repeating-conic-gradient(transparent 0deg 89deg,#f1d18a 89deg 90deg)}
+.wheel-label{position:absolute;left:50%;top:50%;width:47%;height:28px;transform-origin:0 50%;display:flex;align-items:center;justify-content:flex-start;z-index:1}
+.wheel-label span{display:block;width:100%;text-align:center;color:#fff8e8;font-size:clamp(10px,1.6vw,13px);font-weight:850;text-shadow:0 2px 4px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wheel-center{position:absolute;z-index:3;left:50%;top:50%;transform:translate(-50%,-50%);width:26%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 32% 25%,#fff0bc,#bd8d3c 57%,#503716);border:5px solid #f8dfa6;color:#281b08;font-size:12px;font-weight:1000;box-shadow:0 3px 13px #0008}
+.turn-card,.result{background:#091524;border:1px solid #435a73;border-radius:12px;padding:13px;margin:10px 0}
+.turn-card small{color:var(--muted);display:block}
+.turn-card strong{font-size:22px;color:var(--gold);display:block}
+.turn-card .turn-meta{font-size:12px;color:#b8c7d7;margin-top:2px}
+.result{min-height:70px;display:grid;place-content:center;color:var(--muted)}
+.result strong{font-size:23px;color:var(--gold);display:block}
+button{border:0;border-radius:10px;padding:12px 16px;font:inherit;font-weight:850;cursor:pointer;transition:filter .15s,transform .15s}
+button:hover:not(:disabled){filter:brightness(1.08);transform:translateY(-1px)}
+button:disabled{opacity:.43;cursor:not-allowed}
+.primary{width:100%;background:linear-gradient(110deg,#f5dda0,#c48d37);color:#251a09;font-size:16px}
+.secondary{background:#253b53;color:#f5f2e9;border:1px solid #58718d}
+.danger{background:#452b34;color:#ffe5e7;border:1px solid #80505a}
+.action-row{display:flex;gap:9px;flex-wrap:wrap}
+.action-row button{flex:1}
+.player-names{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:17px}
+label{display:block;color:#afbed0;font-size:10px;font-weight:850;letter-spacing:.12em;margin:0 0 5px}
+input,select{width:100%;background:#091523;color:#f8f5ed;border:1px solid #435a73;border-radius:8px;padding:9px 10px;font:inherit;min-width:0}
+input:focus,select:focus{outline:2px solid #c49b56;outline-offset:1px}
+input:disabled{opacity:.72}
+.team-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.team-entry input{font-size:12px;padding:9px}
+.helper{font-size:12px;color:var(--muted);margin:12px 0 0}
+.player-counters{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:14px}
+.counter{background:#0b1726;border:1px solid var(--line);border-radius:10px;padding:11px;text-align:center}
+.counter span{display:block;color:var(--muted);font-size:12px}
+.counter b{display:block;color:var(--gold);font-size:22px}
+.progress-track{height:8px;background:#091321;border-radius:99px;overflow:hidden;margin-top:10px}
+.progress-fill{height:100%;width:0;background:linear-gradient(90deg,#b27a31,#f2d58f);transition:width .3s}
+.history{margin:13px 0 0;padding-left:22px;max-height:180px;overflow:auto;color:#d8e2ed;font-size:12px}
+.history li{padding:3px 0}
+.groups-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.group-card{background:linear-gradient(145deg,#172639,#0e1928);border:1px solid #3a5068;border-radius:14px;padding:14px;min-width:0}
+.group-title{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:9px}
+.group-title h3{font-size:16px;margin:0}
+.group-title span{font-size:10px;color:var(--muted)}
+.table-scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:11px;white-space:nowrap}
+th{color:#b8c8d8;font-weight:800;text-align:center;padding:7px 5px;border-bottom:1px solid #40566e}
+td{padding:7px 5px;text-align:center;border-bottom:1px solid #263b51;color:#e6ebef}
+td.team-cell{text-align:left;white-space:normal;min-width:118px;font-weight:750}
+td.team-cell small{display:block;color:#a9b9ca;font-size:9px;font-weight:500}
+td.points{color:var(--gold);font-weight:900}
+tr:last-child td{border-bottom:0}
+.match-toolbar{display:flex;align-items:end;gap:12px;margin-bottom:13px}
+.match-toolbar>div{width:min(230px,100%)}
+.matches{display:grid;gap:8px}
+.match-row{display:grid;grid-template-columns:minmax(0,1fr) 58px 14px 58px minmax(0,1fr);gap:8px;align-items:center;background:#0b1726;border:1px solid #30465e;border-radius:10px;padding:9px}
+.match-team{font-size:12px;font-weight:750;overflow-wrap:anywhere}
+.match-team.away{text-align:right}
+.match-row input{padding:8px 3px;text-align:center;font-size:16px;font-weight:900}
+.vs{color:#91a4b8;text-align:center;font-size:10px;font-weight:900}
+.empty{border:1px dashed #465d76;border-radius:12px;text-align:center;padding:28px 15px;color:var(--muted);grid-column:1/-1}
+.table-note{color:var(--muted);font-size:11px;margin:10px 0 0}
+.foot{text-align:center;color:#8494a9;font-size:11px;margin:26px 0 8px}
+@media(max-width:820px){.top-grid{grid-template-columns:1fr}.team-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){body{padding:13px}.panel{padding:14px}.groups-grid{grid-template-columns:1fr}.match-row{grid-template-columns:minmax(0,1fr) 43px 10px 43px minmax(0,1fr);gap:5px;padding:7px}.match-team{font-size:10px}.player-names{gap:7px}.wheel{width:min(78vw,330px)}.section-head{align-items:flex-start;flex-direction:column}}
 </style>
-<main><h1>TEAM ROULETTE</h1><p class="sub">FIFA 17 Showdown side tool · 16 teams · two players</p><div class="grid">
-<section class="panel"><div class="pointer"></div><div class="wheelbox"><div class="wheel" id="wheel"><div class="hub">SPIN</div></div></div>
-<div class="turn"><small>Next team goes to</small><strong id="turn">Player 1</strong></div><button class="spin" id="spin">SPIN TO ASSIGN TEAM</button><div class="result" id="result">The first team will appear here.</div><div class="score"><div><span id="n1">Player 1</span><b id="c1">0 / 8</b></div><div><span id="n2">Player 2</span><b id="c2">0 / 8</b></div></div><h3>Assignment history</h3><ol id="history"><li>No teams assigned yet.</li></ol></section>
-<section class="panel"><div class="fields"><div><label>PLAYER ONE</label><input id="p1" value="Player 1" maxlength="24"></div><div><label>PLAYER TWO</label><input id="p2" value="Player 2" maxlength="24"></div></div><h3>Enter the 16 team names</h3><div class="teams" id="teams"></div><button class="reset" id="reset">RESET ASSIGNMENTS</button><p class="muted">Each team is assigned only once. Players alternate automatically, receiving eight teams each. Change the team names before spinning.</p></section></div><p class="foot">Independent page — this does not change your FIFA 17 Showdown project.</p></main>
+</head>
+<body>
+<main>
+<header>
+  <div class="kicker">FIFA 17 Showdown · Two-player tournament</div>
+  <h1>32-TEAM GROUP STAGE</h1>
+  <p class="subtitle">Eight groups. Four teams each. Two teams per player in every group.</p>
+  <div class="summary">
+    <span class="pill"><b>32</b> teams</span>
+    <span class="pill"><b>8</b> groups</span>
+    <span class="pill"><b>4</b> teams per group</span>
+    <span class="pill"><b>2–2</b> team split</span>
+  </div>
+</header>
+
+<div class="top-grid">
+  <section class="panel wheel-panel">
+    <h2>Team assignment roulette</h2>
+    <div class="pointer"></div>
+    <div class="wheel-wrap"><div class="wheel" id="wheel"><div class="wheel-center">SPIN</div></div></div>
+    <div class="turn-card">
+      <small id="turn-caption">Next team goes to</small>
+      <strong id="turn-name">Player 1</strong>
+      <div class="turn-meta" id="turn-meta">Draw the groups to begin.</div>
+    </div>
+    <button class="primary" id="spin" disabled>SPIN NEXT TEAM</button>
+    <div class="result" id="result">Draw the eight groups to start assigning teams.</div>
+    <div class="player-counters">
+      <div class="counter"><span id="name-one">Player 1</span><b id="count-one">0 / 16</b></div>
+      <div class="counter"><span id="name-two">Player 2</span><b id="count-two">0 / 16</b></div>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="progress"></div></div>
+    <h3 style="text-align:left;margin:18px 0 5px">Assignment history</h3>
+    <ol class="history" id="history"><li>No teams assigned yet.</li></ol>
+  </section>
+
+  <section class="panel">
+    <h2>Tournament setup</h2>
+    <div class="player-names">
+      <div><label for="player-one">PLAYER ONE</label><input id="player-one" maxlength="24" value="Player 1"></div>
+      <div><label for="player-two">PLAYER TWO</label><input id="player-two" maxlength="24" value="Player 2"></div>
+    </div>
+    <div class="section-head" style="margin:0 0 10px">
+      <div><h2 style="font-size:16px">32 team names</h2><p id="edit-status">Edit the teams before drawing groups.</p></div>
+    </div>
+    <div class="team-grid" id="team-list"></div>
+    <div class="action-row" style="margin-top:15px">
+      <button class="primary" id="draw-groups">DRAW 8 GROUPS</button>
+      <button class="secondary" id="reset">RESET TOURNAMENT</button>
+    </div>
+    <p class="helper">The group draw shuffles all 32 teams into Groups A–H. Then spin four times in each group. The two players alternate picks, so each receives exactly two teams in every group. Your progress and scores are saved in this browser.</p>
+  </section>
+</div>
+
+<div class="section-head">
+  <div><h2>Group standings</h2><p>Tables update automatically when you enter match scores.</p></div>
+  <span class="pill" id="standings-status">Groups not drawn</span>
+</div>
+<section class="groups-grid" id="groups">
+  <div class="empty">Draw the groups to create the eight group tables.</div>
+</section>
+
+<div class="section-head">
+  <div><h2>Record match results</h2><p>Each group plays a single round robin: six matches per group.</p></div>
+  <span class="pill">3 points for a win · 1 for a draw</span>
+</div>
+<section class="panel">
+  <div class="match-toolbar">
+    <div><label for="match-group">SELECT GROUP</label><select id="match-group" disabled><option>Draw groups first</option></select></div>
+    <span class="helper" id="match-progress">No fixtures yet.</span>
+  </div>
+  <div class="matches" id="matches"><div class="empty">Group fixtures will appear here after the draw.</div></div>
+  <div class="action-row" style="margin-top:14px">
+    <button class="secondary" id="clear-results" disabled> CLEAR ALL SCORES </button>
+  </div>
+  <p class="table-note">Standings sort by points, goal difference, goals scored, then wins. Unentered scores do not count as played matches.</p>
+</section>
+
+<p class="foot">Independent Team Roulette page — separate from FIFA 17 Career Mode Showdown and Pack Game.</p>
+</main>
+
 <script>
-const wheel=document.querySelector('#wheel'),box=document.querySelector('#teams');let names=Array.from({length:16},(_,i)=>'Team '+(i+1)),left=[...names],got=[[],[]],turn=0,angle=0,busy=false;
-function who(i){return document.querySelector(i?'#p2':'#p1').value.trim()||(i?'Player 2':'Player 1')}
-function draw(){wheel.querySelectorAll('.label').forEach(x=>x.remove());names.forEach((name,i)=>{let e=document.createElement('div');e.className='label';e.style.transform='rotate('+(i*22.5+5)+'deg)';e.textContent=name.length>15?name.slice(0,13)+'…':name;wheel.append(e)})}
-names.forEach((name,i)=>{let d=document.createElement('div'),l=document.createElement('label'),v=document.createElement('input');l.textContent='TEAM '+(i+1);v.value=name;v.maxLength=32;v.oninput=()=>{names[i]=v.value||'Team '+(i+1);if(!got[0].length&&!got[1].length)draw()};d.append(l,v);box.append(d)});
-function update(){document.querySelector('#turn').textContent=who(turn);document.querySelector('#n1').textContent=who(0);document.querySelector('#n2').textContent=who(1);document.querySelector('#c1').textContent=got[0].length+' / 8';document.querySelector('#c2').textContent=got[1].length+' / 8';document.querySelector('#spin').disabled=busy||!left.length}
-document.querySelector('#spin').onclick=()=>{if(busy||!left.length)return;busy=true;update();let k=Math.floor(Math.random()*left.length),team=left[k],idx=names.indexOf(team),target=360*5+360-(idx*22.5+11.25);angle+=target;wheel.style.transform='rotate('+angle+'deg)';setTimeout(()=>{left.splice(k,1);got[turn].push(team);document.querySelector('#result').innerHTML='<span>'+who(turn)+' gets</span><strong>'+team+'</strong>';let h=document.querySelector('#history');if(h.textContent.includes('No teams'))h.innerHTML='';let li=document.createElement('li');li.textContent=who(turn)+' ← '+team;h.prepend(li);turn=1-turn;busy=false;if(!left.length)document.querySelector('#result').innerHTML+='<p>All 16 teams assigned!</p>';update()},4200)};
-document.querySelector('#reset').onclick=()=>{left=[...names];got=[[],[]];turn=0;angle=0;busy=false;wheel.style.transition='none';wheel.style.transform='rotate(0deg)';document.querySelector('#history').innerHTML='<li>No teams assigned yet.</li>';document.querySelector('#result').textContent='The first team will appear here.';requestAnimationFrame(()=>wheel.style.transition='transform 4s cubic-bezier(.12,.78,.12,1)');update()};
-['p1','p2'].forEach(id=>document.getElementById(id).oninput=update);draw();update();
-</script></html>
+(function(){
+"use strict";
+const STORAGE_KEY="team-roulette-group-stage-v1";
+const $=function(id){return document.getElementById(id)};
+const letters=["A","B","C","D","E","F","G","H"];
+let teams=Array.from({length:32},function(_,i){return "Team "+(i+1)});
+let players=["Player 1","Player 2"];
+let groups=[];
+let scores={};
+let selectedGroup=0;
+let wheelAngle=0;
+let spinning=false;
+
+function escapeHTML(value){
+ return String(value).replace(/[&<>"']/g,function(ch){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]});
+}
+function playerName(index){return players[index].trim()||("Player "+(index+1))}
+function save(){
+ try{localStorage.setItem(STORAGE_KEY,JSON.stringify({teams:teams,players:players,groups:groups,scores:scores,selectedGroup:selectedGroup}));}catch(e){}
+}
+function load(){
+ try{
+  const raw=localStorage.getItem(STORAGE_KEY);
+  if(!raw)return;
+  const data=JSON.parse(raw);
+  if(Array.isArray(data.teams)&&data.teams.length===32)teams=data.teams.map(function(v,i){return String(v||("Team "+(i+1)))});
+  if(Array.isArray(data.players)&&data.players.length===2)players=data.players.map(function(v,i){return String(v||("Player "+(i+1)))});
+  if(Array.isArray(data.groups)&&data.groups.length===8&&data.groups.every(function(g){return Array.isArray(g.teams)&&g.teams.length===4&&g.owners&&Array.isArray(g.drawOrder)}))groups=data.groups;
+  if(data.scores&&typeof data.scores==="object")scores=data.scores;
+  if(Number.isInteger(data.selectedGroup))selectedGroup=Math.max(0,Math.min(7,data.selectedGroup));
+ }catch(e){}
+}
+function shuffle(array){
+ const a=array.slice();
+ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const t=a[i];a[i]=a[j];a[j]=t;}
+ return a;
+}
+function drawTeams(){
+ const hasProgress=groups.some(function(g){return g.drawOrder.length>0})||Object.keys(scores).length>0;
+ if(groups.length&&hasProgress&&!window.confirm("Redraw the groups? This will clear all team assignments and recorded scores."))return;
+ const order=shuffle(Array.from({length:32},function(_,i){return i}));
+ groups=letters.map(function(letter,i){return {teams:order.slice(i*4,i*4+4),owners:{},drawOrder:[]};});
+ scores={};selectedGroup=0;wheelAngle=0;
+ $("wheel").style.transition="none";$("wheel").style.transform="rotate(0deg)";
+ requestAnimationFrame(function(){$("wheel").style.transition="transform 4.2s cubic-bezier(.12,.78,.12,1)"});
+ $("result").textContent="Groups are ready. Spin to assign the first team.";
+ save();renderAll();
+}
+function currentGroupIndex(){
+ for(let i=0;i<groups.length;i++)if(groups[i].drawOrder.length<4)return i;
+ return groups.length;
+}
+function currentGroup(){
+ const i=currentGroupIndex();
+ return i<groups.length?groups[i]:null;
+}
+function currentPlayerIndex(group){return group?group.drawOrder.length%2:0}
+function teamOwner(group,teamIndex){return Object.prototype.hasOwnProperty.call(group.owners,String(teamIndex))?group.owners[String(teamIndex)]:null}
+function renderTeamInputs(){
+ const root=$("team-list");
+ root.innerHTML="";
+ teams.forEach(function(name,i){
+  const wrap=document.createElement("div");wrap.className="team-entry";
+  const label=document.createElement("label");label.textContent="TEAM "+String(i+1).padStart(2,"0");label.htmlFor="team-"+i;
+  const input=document.createElement("input");input.id="team-"+i;input.maxLength=32;input.value=name;input.disabled=groups.length>0;
+  input.addEventListener("input",function(){teams[i]=input.value;save()});
+  wrap.append(label,input);root.append(wrap);
+ });
+ $("edit-status").textContent=groups.length?"Team list locked after the group draw. Reset to edit names.":"Edit the teams before drawing groups.";
+}
+function renderWheel(){
+ const wheel=$("wheel");
+ wheel.querySelectorAll(".wheel-label").forEach(function(e){e.remove()});
+ const group=currentGroup()||(groups.length?groups[7]:null);
+ if(group){
+  group.teams.forEach(function(teamIndex,i){
+   const angle=i*90+45;
+   const label=document.createElement("div");label.className="wheel-label";
+   label.style.transform="rotate("+angle+"deg) translateX(15px)";
+   const span=document.createElement("span");span.textContent=teams[teamIndex]||("Team "+(teamIndex+1));
+   span.style.transform="rotate(-"+angle+"deg)";
+   if(teamOwner(group,teamIndex)!==null){span.style.opacity=".42";span.style.textDecoration="line-through"}
+   label.append(span);wheel.append(label);
+  });
+ }else{
+  ["Team 1","Team 2","Team 3","Team 4"].forEach(function(name,i){
+   const angle=i*90+45;const label=document.createElement("div");label.className="wheel-label";label.style.transform="rotate("+angle+"deg) translateX(15px)";
+   const span=document.createElement("span");span.textContent=name;span.style.transform="rotate(-"+angle+"deg)";label.append(span);wheel.append(label);
+  });
+ }
+}
+function renderAssignment(){
+ const group=currentGroup();
+ let countOne=0,countTwo=0,total=0;
+ groups.forEach(function(g){g.drawOrder.forEach(function(teamIndex){const owner=g.owners[String(teamIndex)];if(owner===0)countOne++;if(owner===1)countTwo++;total++})});
+ $("name-one").textContent=playerName(0);$("name-two").textContent=playerName(1);
+ $("count-one").textContent=countOne+" / 16";$("count-two").textContent=countTwo+" / 16";
+ $("progress").style.width=(total/32*100)+"%";
+ if(!groups.length){
+  $("turn-caption").textContent="Next team goes to";$("turn-name").textContent=playerName(0);$("turn-meta").textContent="Draw the groups to begin.";
+ }else if(!group){
+  $("turn-caption").textContent="Assignment complete";$("turn-name").textContent="All 32 teams assigned";$("turn-meta").textContent="Each player has two teams in every group.";
+ }else{
+  const player=currentPlayerIndex(group);
+  $("turn-caption").textContent="Group "+letters[currentGroupIndex()]+" · next team goes to";
+  $("turn-name").textContent=playerName(player);
+  $("turn-meta").textContent=group.drawOrder.length+" of 4 teams assigned in this group.";
+ }
+ $("spin").disabled=spinning||!group;
+ $("spin").textContent=spinning?"SPINNING…":(!groups.length?"DRAW GROUPS TO START":(!group?"ALL TEAMS ASSIGNED":"SPIN NEXT TEAM"));
+ const history=$("history");history.innerHTML="";
+ const entries=[];
+ groups.forEach(function(g,gi){g.drawOrder.forEach(function(teamIndex){entries.push("Group "+letters[gi]+": "+playerName(g.owners[String(teamIndex)])+" ← "+teams[teamIndex])})});
+ if(!entries.length){const li=document.createElement("li");li.textContent="No teams assigned yet.";history.append(li)}
+ else entries.forEach(function(entry){const li=document.createElement("li");li.textContent=entry;history.append(li)});
+}
+function spin(){
+ const group=currentGroup();
+ if(!group||spinning)return;
+ const available=group.teams.filter(function(index){return teamOwner(group,index)===null});
+ if(!available.length)return;
+ const picked=available[Math.floor(Math.random()*available.length)];
+ const sector=group.teams.indexOf(picked);
+ const center=sector*90+45;
+ const target=360*5+(270-center);
+ wheelAngle+=target;
+ spinning=true;
+ $("spin").disabled=true;$("spin").textContent="SPINNING…";
+ $("wheel").style.transform="rotate("+wheelAngle+"deg)";
+ const owner=currentPlayerIndex(group);
+ const groupNumber=currentGroupIndex();
+ window.setTimeout(function(){
+  group.owners[String(picked)]=owner;group.drawOrder.push(picked);
+  const isGroupDone=group.drawOrder.length===4;
+  $("result").innerHTML="<span>"+escapeHTML(playerName(owner))+" gets</span><strong>"+escapeHTML(teams[picked])+"</strong><span>Group "+letters[groupNumber]+"</span>";
+  if(isGroupDone&&groupNumber<7)$("result").innerHTML+="<span>Group "+letters[groupNumber]+" complete. Moving to Group "+letters[groupNumber+1]+".</span>";
+  if(isGroupDone&&groupNumber===7)$("result").innerHTML+="<span>All eight groups are assigned!</span>";
+  spinning=false;save();renderAll();
+ },4300);
+}
+function fixtures(group){
+ const out=[];
+ for(let i=0;i<4;i++)for(let j=i+1;j<4;j++)out.push([group.teams[i],group.teams[j]]);
+ return out;
+}
+function computeTable(group,groupIndex){
+ const stats={};
+ group.teams.forEach(function(teamIndex){stats[teamIndex]={team:teamIndex,p:0,w:0,d:0,l:0,gf:0,ga:0,pts:0}});
+ fixtures(group).forEach(function(pair,matchIndex){
+  const score=scores[groupIndex+"-"+matchIndex];
+  if(!score||score.home===""||score.away==="")return;
+  const home=Number(score.home),away=Number(score.away);
+  if(!Number.isInteger(home)||!Number.isInteger(away)||home<0||away<0)return;
+  const a=stats[pair[0]],b=stats[pair[1]];
+  a.p++;b.p++;a.gf+=home;a.ga+=away;b.gf+=away;b.ga+=home;
+  if(home>away){a.w++;a.pts+=3;b.l++}
+  else if(home<away){b.w++;b.pts+=3;a.l++}
+  else{a.d++;b.d++;a.pts++;b.pts++}
+ });
+ return Object.values(stats).sort(function(a,b){
+  return b.pts-a.pts||(b.gf-b.ga)-(a.gf-a.ga)||b.gf-a.gf||b.w-a.w||String(teams[a.team]).localeCompare(String(teams[b.team]));
+ });
+}
+function ownerLabel(group,teamIndex){
+ const owner=teamOwner(group,teamIndex);
+ return owner===null?"Not assigned":playerName(owner);
+}
+function renderGroups(){
+ const root=$("groups");root.innerHTML="";
+ if(!groups.length){root.innerHTML='<div class="empty">Draw the groups to create the eight group tables.</div>';$("standings-status").textContent="Groups not drawn";return}
+ let played=0;
+ Object.keys(scores).forEach(function(key){const s=scores[key];if(s&&s.home!==""&&s.away!=="")played++});
+ $("standings-status").textContent=played+" / 48 matches recorded";
+ groups.forEach(function(group,gi){
+  const card=document.createElement("article");card.className="group-card";
+  const head=document.createElement("div");head.className="group-title";
+  const title=document.createElement("h3");title.textContent="GROUP "+letters[gi];
+  const status=document.createElement("span");status.textContent=group.drawOrder.length===4?"4 teams assigned":group.drawOrder.length+"/4 assigned";
+  head.append(title,status);
+  const scroll=document.createElement("div");scroll.className="table-scroll";
+  const table=document.createElement("table");
+  table.innerHTML="<thead><tr><th>#</th><th style='text-align:left'>TEAM</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GF</th><th>GA</th><th>GD</th><th>PTS</th></tr></thead>";
+  const body=document.createElement("tbody");
+  computeTable(group,gi).forEach(function(s,index){
+   const tr=document.createElement("tr");
+   const gd=s.gf-s.ga;
+   const owner=ownerLabel(group,s.team);
+   tr.innerHTML="<td>"+(index+1)+"</td><td class='team-cell'>"+escapeHTML(teams[s.team])+"<small>"+escapeHTML(owner)+"</small></td><td>"+s.p+"</td><td>"+s.w+"</td><td>"+s.d+"</td><td>"+s.l+"</td><td>"+s.gf+"</td><td>"+s.ga+"</td><td>"+(gd>0?"+":"")+gd+"</td><td class='points'>"+s.pts+"</td>";
+   body.append(tr);
+  });
+  table.append(body);scroll.append(table);card.append(head,scroll);root.append(card);
+ });
+}
+function renderMatchGroupOptions(){
+ const select=$("match-group");
+ if(!groups.length){select.innerHTML="<option>Draw groups first</option>";select.disabled=true;return}
+ select.disabled=false;select.innerHTML="";
+ letters.forEach(function(letter,i){const option=document.createElement("option");option.value=String(i);option.textContent="Group "+letter;select.append(option)});
+ selectedGroup=Math.max(0,Math.min(7,selectedGroup));select.value=String(selectedGroup);
+}
+function renderMatches(){
+ const root=$("matches");root.innerHTML="";
+ if(!groups.length){root.innerHTML='<div class="empty">Group fixtures will appear here after the draw.</div>';$("match-progress").textContent="No fixtures yet.";$("clear-results").disabled=true;return}
+ const group=groups[selectedGroup];
+ const matches=fixtures(group);
+ let completed=0;
+ matches.forEach(function(pair,mi){
+  const score=scores[selectedGroup+"-"+mi]||{home:"",away:""};
+  if(score.home!==""&&score.away!=="")completed++;
+  const row=document.createElement("div");row.className="match-row";
+  const home=document.createElement("div");home.className="match-team";home.textContent=teams[pair[0]];
+  const homeInput=document.createElement("input");homeInput.type="number";homeInput.min="0";homeInput.max="99";homeInput.step="1";homeInput.inputMode="numeric";homeInput.setAttribute("aria-label",teams[pair[0]]+" goals");homeInput.placeholder="–";homeInput.value=score.home;
+  const vs=document.createElement("div");vs.className="vs";vs.textContent="VS";
+  const awayInput=document.createElement("input");awayInput.type="number";awayInput.min="0";awayInput.max="99";awayInput.step="1";awayInput.inputMode="numeric";awayInput.setAttribute("aria-label",teams[pair[1]]+" goals");awayInput.placeholder="–";awayInput.value=score.away;
+  const away=document.createElement("div");away.className="match-team away";away.textContent=teams[pair[1]];
+  function updateScore(){
+   const h=homeInput.value,a=awayInput.value;
+   if((h!==""&&!/^\d+$/.test(h))||(a!==""&&!/^\d+$/.test(a))){return}
+   if(h===""&&a==="")delete scores[selectedGroup+"-"+mi];
+   else scores[selectedGroup+"-"+mi]={home:h,away:a};
+   save();renderGroups();
+   const current=fixtures(groups[selectedGroup]).filter(function(_,index){const s=scores[selectedGroup+"-"+index];return s&&s.home!==""&&s.away!==""}).length;
+   $("match-progress").textContent=current+" / 6 results entered in Group "+letters[selectedGroup]+".";
+  }
+  homeInput.addEventListener("input",updateScore);awayInput.addEventListener("input",updateScore);
+  row.append(home,homeInput,vs,awayInput,away);root.append(row);
+ });
+ $("match-progress").textContent=completed+" / 6 results entered in Group "+letters[selectedGroup]+".";
+ $("clear-results").disabled=!Object.keys(scores).some(function(key){return key.indexOf(selectedGroup+"-")===0});
+}
+function renderAll(){
+ renderTeamInputs();renderWheel();renderAssignment();renderGroups();renderMatchGroupOptions();renderMatches();
+}
+$("draw-groups").addEventListener("click",drawTeams);
+$("spin").addEventListener("click",spin);
+$("player-one").addEventListener("input",function(){players[0]=$("player-one").value;save();renderAssignment();renderGroups()});
+$("player-two").addEventListener("input",function(){players[1]=$("player-two").value;save();renderAssignment();renderGroups()});
+$("match-group").addEventListener("change",function(){selectedGroup=Number(this.value)||0;save();renderMatches()});
+$("clear-results").addEventListener("click",function(){
+ if(!window.confirm("Clear all six scores recorded for Group "+letters[selectedGroup]+"?"))return;
+ for(let i=0;i<6;i++)delete scores[selectedGroup+"-"+i];
+ save();renderGroups();renderMatches();
+});
+$("reset").addEventListener("click",function(){
+ if(!window.confirm("Reset the tournament? This clears all groups, assignments and match scores. Your 32 team names and player names will be kept."))return;
+ groups=[];scores={};selectedGroup=0;wheelAngle=0;spinning=false;
+ $("wheel").style.transition="none";$("wheel").style.transform="rotate(0deg)";
+ requestAnimationFrame(function(){$("wheel").style.transition="transform 4.2s cubic-bezier(.12,.78,.12,1)"});
+ $("result").textContent="Draw the eight groups to start assigning teams.";
+ save();renderAll();
+});
+load();
+$("player-one").value=players[0];$("player-two").value=players[1];
+renderAll();
+})();
+</script>
+</body>
+</html>
