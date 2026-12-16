@@ -102,6 +102,7 @@ tr:last-child td{border-bottom:0}
     <span class="pill"><b>8</b> groups</span>
     <span class="pill"><b>4</b> teams per group</span>
     <span class="pill"><b>2–2</b> team split</span>
+    <span class="pill" id="save-status" role="status">Auto-save ready · this device</span>
   </div>
 </header>
 
@@ -140,7 +141,7 @@ tr:last-child td{border-bottom:0}
       <button class="primary" id="draw-groups">DRAW 8 GROUPS</button>
       <button class="secondary" id="reset">RESET TOURNAMENT</button>
     </div>
-    <p class="helper">The group draw shuffles all 32 teams into Groups A–H. Then spin four times in each group. The two players alternate picks, so each receives exactly two teams in every group. Your progress and scores are saved in this browser.</p>
+    <p class="helper">The group draw shuffles all 32 teams into Groups A–H. Then spin four times in each group. The two players alternate picks, so each receives exactly two teams in every group. Team names, player names, group assignments and match scores auto-save in this browser and are restored when you reopen this page on the same device and browser. This is not cross-device sync.</p>
   </section>
 </div>
 
@@ -189,20 +190,34 @@ function escapeHTML(value){
  return String(value).replace(/[&<>"']/g,function(ch){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]});
 }
 function playerName(index){return players[index].trim()||("Player "+(index+1))}
+function setSaveStatus(message,detail){
+ const status=$("save-status");
+ if(status){status.textContent=message;status.title=detail||message}
+}
 function save(){
- try{localStorage.setItem(STORAGE_KEY,JSON.stringify({teams:teams,players:players,groups:groups,scores:scores,selectedGroup:selectedGroup}));}catch(e){}
+ try{
+  localStorage.setItem(STORAGE_KEY,JSON.stringify({teams:teams,players:players,groups:groups,scores:scores,selectedGroup:selectedGroup}));
+  setSaveStatus("Saved on this device","Your tournament data is stored in this browser and will be restored when you reopen this website here.");
+  return true;
+ }catch(e){
+  setSaveStatus("Save unavailable","This browser blocked local storage. Keep a separate record of your teams and scores.");
+  return false;
+ }
 }
 function load(){
  try{
   const raw=localStorage.getItem(STORAGE_KEY);
-  if(!raw)return;
+  if(!raw){setSaveStatus("Auto-save ready · this device","Changes will be saved in this browser.");return}
   const data=JSON.parse(raw);
   if(Array.isArray(data.teams)&&data.teams.length===32)teams=data.teams.map(function(v,i){return String(v||("Team "+(i+1)))});
   if(Array.isArray(data.players)&&data.players.length===2)players=data.players.map(function(v,i){return String(v||("Player "+(i+1)))});
   if(Array.isArray(data.groups)&&data.groups.length===8&&data.groups.every(function(g){return Array.isArray(g.teams)&&g.teams.length===4&&g.owners&&Array.isArray(g.drawOrder)}))groups=data.groups;
   if(data.scores&&typeof data.scores==="object")scores=data.scores;
   if(Number.isInteger(data.selectedGroup))selectedGroup=Math.max(0,Math.min(7,data.selectedGroup));
- }catch(e){}
+  setSaveStatus("Restored saved tournament","Your previously saved teams, assignments and scores have been loaded from this browser.");
+ }catch(e){
+  setSaveStatus("Could not restore saved data","The saved browser data could not be read. Avoid clearing site data.");
+ }
 }
 function shuffle(array){
  const a=array.slice();
