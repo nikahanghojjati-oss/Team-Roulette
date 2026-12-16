@@ -281,6 +281,7 @@ function renderAssignment(){
   $("turn-name").textContent=playerName(player);
   $("turn-meta").textContent=group.drawOrder.length+" of 4 teams assigned in this group.";
  }
+ $("draw-groups").disabled=spinning;$("reset").disabled=spinning;
  $("spin").disabled=spinning||!group;
  $("spin").textContent=spinning?"SPINNING…":(!groups.length?"DRAW GROUPS TO START":(!group?"ALL TEAMS ASSIGNED":"SPIN NEXT TEAM"));
  const history=$("history");history.innerHTML="";
@@ -297,8 +298,8 @@ function spin(){
  const picked=available[Math.floor(Math.random()*available.length)];
  const sector=group.teams.indexOf(picked);
  const center=sector*90+45;
- const target=360*5+(270-center);
- wheelAngle+=target;
+ const delta=((360-center-(wheelAngle%360))%360+360)%360;
+ wheelAngle+=360*5+delta;
  spinning=true;
  $("draw-groups").disabled=true;$("reset").disabled=true;
  $("spin").disabled=true;$("spin").textContent="SPINNING…";
@@ -418,6 +419,7 @@ $("clear-results").addEventListener("click",function(){
  save();renderGroups();renderMatches();
 });
 $("reset").addEventListener("click",function(){
+ if(spinning)return;
  if(!window.confirm("Reset the tournament? This clears all groups, assignments and match scores. Your 32 team names and player names will be kept."))return;
  groups=[];scores={};selectedGroup=0;wheelAngle=0;spinning=false;
  $("wheel").style.transition="none";$("wheel").style.transform="rotate(0deg)";
