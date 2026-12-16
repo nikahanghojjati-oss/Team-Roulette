@@ -210,6 +210,7 @@ function shuffle(array){
  return a;
 }
 function drawTeams(){
+ if(spinning)return;
  const hasProgress=groups.some(function(g){return g.drawOrder.length>0})||Object.keys(scores).length>0;
  if(groups.length&&hasProgress&&!window.confirm("Redraw the groups? This will clear all team assignments and recorded scores."))return;
  const order=shuffle(Array.from({length:32},function(_,i){return i}));
@@ -248,7 +249,7 @@ function renderWheel(){
  const group=currentGroup()||(groups.length?groups[7]:null);
  if(group){
   group.teams.forEach(function(teamIndex,i){
-   const angle=i*90+45;
+   const angle=i*90-45;
    const label=document.createElement("div");label.className="wheel-label";
    label.style.transform="rotate("+angle+"deg) translateX(15px)";
    const span=document.createElement("span");span.textContent=teams[teamIndex]||("Team "+(teamIndex+1));
@@ -258,7 +259,7 @@ function renderWheel(){
   });
  }else{
   ["Team 1","Team 2","Team 3","Team 4"].forEach(function(name,i){
-   const angle=i*90+45;const label=document.createElement("div");label.className="wheel-label";label.style.transform="rotate("+angle+"deg) translateX(15px)";
+   const angle=i*90-45;const label=document.createElement("div");label.className="wheel-label";label.style.transform="rotate("+angle+"deg) translateX(15px)";
    const span=document.createElement("span");span.textContent=name;span.style.transform="rotate(-"+angle+"deg)";label.append(span);wheel.append(label);
   });
  }
@@ -299,6 +300,7 @@ function spin(){
  const target=360*5+(270-center);
  wheelAngle+=target;
  spinning=true;
+ $("draw-groups").disabled=true;$("reset").disabled=true;
  $("spin").disabled=true;$("spin").textContent="SPINNING…";
  $("wheel").style.transform="rotate("+wheelAngle+"deg)";
  const owner=currentPlayerIndex(group);
